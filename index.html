@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>JAMB CBT Practice</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#eef2f7;
+margin:0;
+padding:0;
+}
+
+header{
+background:#1b6ef3;
+color:white;
+padding:15px;
+text-align:center;
+font-size:20px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+padding:20px;
+}
+
+.timer{
+text-align:right;
+font-weight:bold;
+color:red;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 8px rgba(0,0,0,0.1);
+}
+
+.option{
+margin:10px 0;
+}
+
+.navigation{
+margin-top:20px;
+}
+
+button{
+padding:10px 15px;
+margin:5px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+background:#1b6ef3;
+color:white;
+}
+
+button:hover{
+background:#144fb5;
+}
+
+.qnumbers{
+margin-top:20px;
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+}
+
+.qnumbers button{
+width:40px;
+height:40px;
+background:#ccc;
+color:black;
+}
+
+.answered{
+background:#28a745 !important;
+color:white !important;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>JAMB CBT Practice</header>
+
+<div class="container">
+
+<div class="timer" id="timer">Time: 30:00</div>
+
+<div class="card">
+
+<div id="question"></div>
+
+<div id="options"></div>
+
+<div class="navigation">
+
+<button onclick="prevQuestion()">Previous</button>
+<button onclick="nextQuestion()">Next</button>
+
+</div>
+
+</div>
+
+<div class="qnumbers" id="qnumbers"></div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+question:"What is the capital of Nigeria?",
+options:["Lagos","Abuja","Kano","Ibadan"],
+answer:"Abuja"
+},
+
+{
+question:"Which organ pumps blood?",
+options:["Heart","Liver","Kidney","Brain"],
+answer:"Heart"
+},
+
+{
+question:"Speed equals?",
+options:["Distance × Time","Distance / Time","Time / Distance","Mass × Acceleration"],
+answer:"Distance / Time"
+},
+
+{
+question:"2 + 8 = ?",
+options:["9","10","11","12"],
+answer:"10"
+},
+
+{
+question:"Which gas do plants absorb?",
+options:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],
+answer:"Carbon dioxide"
+}
+
+];
+
+let current = 0;
+let answers = [];
+
+function loadQuestion(){
+
+let q = questions[current];
+
+document.getElementById("question").innerHTML =
+"<h3>Question "+(current+1)+"</h3><p>"+q.question+"</p>";
+
+let html="";
+
+q.options.forEach(opt=>{
+
+html+=`
+<div class="option">
+<label>
+<input type="radio" name="option" value="${opt}"
+${answers[current]==opt ? "checked":""}>
+${opt}
+</label>
+</div>
+`;
+
+});
+
+document.getElementById("options").innerHTML=html;
+
+updateButtons();
+
+}
+
+function nextQuestion(){
+
+saveAnswer();
+
+if(current < questions.length-1){
+current++;
+loadQuestion();
+}else{
+finishExam();
+}
+
+}
+
+function prevQuestion(){
+
+saveAnswer();
+
+if(current>0){
+current--;
+loadQuestion();
+}
+
+}
+
+function saveAnswer(){
+
+let selected=document.querySelector('input[name="option"]:checked');
+
+if(selected){
+answers[current]=selected.value;
+}
+
+}
+
+function finishExam(){
+
+saveAnswer();
+
+let score=0;
+
+questions.forEach((q,i)=>{
+
+if(answers[i]==q.answer){
+score++;
+}
+
+});
+
+document.body.innerHTML=
+"<h1 style='text-align:center;margin-top:100px'>Your Score: "+score+" / "+questions.length+"</h1>";
+
+}
+
+function createQuestionNumbers(){
+
+let container=document.getElementById("qnumbers");
+
+questions.forEach((q,i)=>{
+
+let btn=document.createElement("button");
+
+btn.innerText=i+1;
+
+btn.onclick=()=>{
+
+saveAnswer();
+current=i;
+loadQuestion();
+
+};
+
+container.appendChild(btn);
+
+});
+
+}
+
+function updateButtons(){
+
+let btns=document.querySelectorAll(".qnumbers button");
+
+btns.forEach((btn,i)=>{
+
+btn.classList.remove("answered");
+
+if(answers[i]){
+btn.classList.add("answered");
+}
+
+});
+
+}
+
+loadQuestion();
+createQuestionNumbers();
+
+
+// TIMER
+
+let time=1800;
+
+setInterval(()=>{
+
+time--;
+
+let m=Math.floor(time/60);
+let s=time%60;
+
+document.getElementById("timer").innerText=
+"Time: "+m+":"+(s<10?"0":"")+s;
+
+if(time<=0){
+finishExam();
+}
+
+},1000);
+
+</script>
+
+</body>
+
+</html>
